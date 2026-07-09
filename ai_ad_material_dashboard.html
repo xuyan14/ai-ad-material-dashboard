@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI广告素材增长驾驶舱</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:    #2563EB;
+      --blue-lt: #EFF6FF;
+      --green:   #059669;
+      --green-lt:#ECFDF5;
+      --orange:  #D97706;
+      --orange-lt:#FFFBEB;
+      --red:     #DC2626;
+      --red-lt:  #FEF2F2;
+      --gray-50: #F9FAFB;
+      --gray-100:#F3F4F6;
+      --gray-200:#E5E7EB;
+      --gray-400:#9CA3AF;
+      --gray-500:#6B7280;
+      --gray-700:#374151;
+      --gray-900:#111827;
+      --radius:  8px;
+      --card-border: 1px solid var(--gray-200);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+                   "Microsoft YaHei", sans-serif;
+      background: #FFFFFF;
+      color: var(--gray-900);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* ── Sticky header ── */
+    .page-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--gray-200);
+      padding: 14px 32px;
+    }
+    .page-header-inner {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .page-title-group { flex: 1; min-width: 200px; }
+    .page-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gray-900);
+      letter-spacing: -0.3px;
+    }
+    .page-subtitle {
+      font-size: 12px;
+      color: var(--gray-500);
+      margin-top: 2px;
+    }
+    .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--gray-200);
+      background: white;
+      font-size: 12px;
+      color: var(--gray-700);
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+    .pill:hover { border-color: var(--blue); color: var(--blue); }
+    .pill.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: white;
+    }
+
+    /* ── Banner ── */
+    .banner {
+      background: var(--blue-lt);
+      border-left: 3px solid var(--blue);
+      border-radius: 0 6px 6px 0;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gray-900);
+    }
+
+    /* ── Layout ── */
+    .main { padding: 16px 24px; max-width: 1400px; margin: 0 auto; }
+    .section { margin-bottom: 20px; }
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--gray-200);
+    }
+    .divider { height: 1px; background: var(--gray-200); margin: 18px 0; }
+
+    /* ── Cards ── */
+    .card {
+      background: white;
+      border: var(--card-border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gray-500);
+      border-bottom: 1px solid var(--gray-200);
+      background: var(--gray-50);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-body { padding: 12px 14px; }
+
+    /* ── Grid utilities ── */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3-2 { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; }
+    .grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+
+    /* ── Hero metric cards ── */
+    .hero-value {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--blue);
+      line-height: 1;
+      letter-spacing: -0.5px;
+    }
+    .hero-desc { font-size: 11px; color: var(--gray-500); margin-top: 6px; line-height: 1.5; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-green { background: var(--green-lt); color: var(--green); }
+    .badge-blue  { background: var(--blue-lt);  color: var(--blue); }
+    .badge-orange{ background: var(--orange-lt);color: var(--orange); }
+
+    /* ── Usage bar ── */
+    .usage-bar-wrap { margin-top: 10px; }
+    .usage-bar {
+      height: 8px;
+      background: var(--gray-100);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .usage-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: var(--green);
+    }
+    .usage-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--gray-500);
+    }
+
+    /* ── Mini stat ── */
+    .mini-stat {
+      background: var(--gray-50);
+      border-radius: 8px;
+      padding: 12px 14px;
+      border: 1px solid var(--gray-200);
+    }
+    .mini-stat-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--blue);
+      letter-spacing: -0.5px;
+    }
+    .mini-stat-delta {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--green);
+      margin-left: 6px;
+    }
+    .mini-stat-label {
+      font-size: 11px;
+      color: var(--gray-500);
+      margin-top: 2px;
+    }
+
+    /* ── Funnel bars ── */
+    .funnel-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 5px;
+    }
+    /* 漏斗：行间距由 flex space-between 控制，去掉 margin */
+    #materialFunnel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+    }
+    #materialFunnel .funnel-row { margin-bottom: 0; }
+    .funnel-label {
+      width: 68px;
+      flex-shrink: 0;
+      text-align: right;
+      font-size: 11px;
+      color: var(--gray-500);
+    }
+    .funnel-bar-wrap {
+      flex: 1;
+      height: 22px;
+      background: var(--gray-100);
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+    .funnel-bar-fill {
+      position: absolute;
+      left: 0; top: 0; height: 100%;
+      border-radius: 5px;
+      background: var(--blue);
+      opacity: 0.8;
+      transition: width .6s ease;
+    }
+    .funnel-bar-fill.first { background: var(--blue); opacity: 1; }
+    .funnel-bar-fill.last  { background: var(--green); opacity: 1; }
+    .funnel-bar-count {
+      position: absolute;
+      left: 8px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gray-900);
+    }
+    .funnel-meta {
+      width: 108px;
+      flex-shrink: 0;
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+      font-size: 11px;
+    }
+    .funnel-rate { font-weight: 700; color: var(--gray-700); }
+    .funnel-delta { color: var(--green); font-weight: 600; }
+
+    /* ── Chart containers ── */
+    .chart-wrap { position: relative; width: 100%; }
+    .chart-caption {
+      font-size: 11px;
+      color: var(--gray-400);
+      margin-top: 8px;
+    }
+
+    /* ── Table ── */
+    .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .data-table th {
+      padding: 9px 12px;
+      background: var(--gray-50);
+      border-bottom: 1px solid var(--gray-200);
+      font-weight: 600;
+      color: var(--gray-500);
+      text-align: left;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .data-table th.right, .data-table td.right { text-align: right; }
+    .data-table th.center, .data-table td.center { text-align: center; }
+    .data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--gray-100);
+      color: var(--gray-700);
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr.success td { background: #F0FDF4; }
+    .rank-badge {
+      display: inline-flex;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .rank-1 { background: #FEF3C7; color: #92400E; }
+    .rank-2 { background: var(--gray-100); color: var(--gray-700); }
+    .rank-3 { background: #FEE2E2; color: #991B1B; }
+    .status-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .status-active { background: var(--green-lt); color: var(--green); }
+    .status-stable { background: var(--blue-lt);  color: var(--blue); }
+
+    /* ── Insight cards ── */
+    .insight-card {
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      border-left: 3px solid transparent;
+    }
+    .insight-card.success { background: var(--green-lt); border-color: var(--green); }
+    .insight-card.info    { background: var(--blue-lt);  border-color: var(--blue); }
+    .insight-card.warning { background: var(--orange-lt);border-color: var(--orange); }
+    .insight-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .insight-card.success .insight-title { color: var(--green); }
+    .insight-card.info    .insight-title { color: var(--blue); }
+    .insight-card.warning .insight-title { color: var(--orange); }
+    .insight-body { font-size: 12px; color: var(--gray-700); line-height: 1.6; }
+
+    /* ── Coverage stat row ── */
+    .cov-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--gray-100);
+      font-size: 12px;
+    }
+    .cov-row:last-child { border-bottom: none; }
+    .cov-val { font-weight: 700; color: var(--gray-900); }
+
+    /* ── Improvement dot list ── */
+    .improve-item { display: flex; gap: 10px; margin-bottom: 14px; }
+    .improve-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--blue);
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+    .improve-text-title { font-size: 12px; font-weight: 700; color: var(--gray-900); }
+    .improve-text-body  { font-size: 11px; color: var(--gray-500); margin-top: 2px; }
+
+    /* ── Period tabs ── */
+    .period-tab {
+      padding: 8px 18px;
+      background: none;
+      border: none;
+      border-right: 1px solid var(--gray-200);
+      font-size: 12px;
+      color: var(--gray-500);
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+    .period-tab:last-child { border-right: none; }
+    .period-tab.active { background: white; color: var(--blue); font-weight: 700; }
+    .period-tab:hover:not(.active) { background: var(--gray-100); }
+
+    /* ── Editable cost inputs ── */
+    .cost-input {
+      width: 58px;
+      padding: 4px 6px;
+      border: 1px solid var(--gray-200);
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: right;
+      color: var(--gray-700);
+      background: white;
+    }
+    .cost-input:focus { outline: none; border-color: var(--blue); background: var(--blue-lt); }
+    .cost-input:hover { border-color: var(--gray-400); }
+
+    /* ── Responsive ── */
+    @media (max-width: 1100px) {
+      .grid-6 { grid-template-columns: repeat(3, 1fr); }
+      .grid-3-2, .grid-2-1 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .main { padding: 16px; }
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .grid-6 { grid-template-columns: repeat(2, 1fr); }
+      .page-header { padding: 12px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ STICKY HEADER ══════════════════════════════════════════════════════ -->
+<header class="page-header">
+  <div class="page-header-inner">
+    <div class="page-title-group">
+      <div class="page-title">AI广告素材增长驾驶舱</div>
+      <div class="page-subtitle">从选品、素材生成到投放跑量的AI经营监控 · 数据更新：2026-07-08 20:30</div>
+    </div>
+    <div class="filter-group" id="timeFilter">
+      <button class="pill" data-val="今日">今日</button>
+      <button class="pill active" data-val="近7天">近7天</button>
+      <button class="pill" data-val="近30天">近30天</button>
+    </div>
+    <div class="filter-group" id="channelFilter">
+      <button class="pill active" data-val="全部">全部</button>
+      <button class="pill" data-val="腾讯">腾讯</button>
+      <button class="pill" data-val="字节">字节</button>
+    </div>
+  </div>
+</header>
+
+<!-- ══ MAIN ═══════════════════════════════════════════════════════════════ -->
+<main class="main">
+
+  <!-- ── 一、核心成果 + 趋势 ──────────────────────────────────────── -->
+  <section class="section">
+    <div class="section-title">核心成果一览</div>
+    <div style="display:grid;grid-template-columns:3fr 2fr;gap:12px;">
+
+      <!-- 左：hero + mini stats（由 JS renderHeroSection 动态注入） -->
+      <div id="heroStatsLeft" style="display:flex;flex-direction:column;gap:10px;justify-content:space-between;"></div>
+
+      <!-- 右：趋势图 -->
+      <div class="card">
+        <div class="card-header" id="trendChartHeader">AI素材三大占比趋势（近7天）</div>
+        <div class="card-body">
+          <div class="chart-wrap" style="height:200px;">
+            <canvas id="trendChart"></canvas>
+          </div>
+          <div class="chart-caption" id="trendChartCaption">广告投放系统 · 近7天每日统计（%）</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ── 三、全链路质量漏斗 ─────────────────────────────────────────── -->
+  <section class="section">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+      <div class="section-title" style="margin-bottom:0;flex:none;">AI素材全链路质量漏斗</div>
+      <span class="badge badge-blue" id="funnelPassBadge" style="font-size:12px;">综合投放通过率 72.4%&nbsp; +7.8pp</span>
+      <div style="flex:1;height:1px;background:var(--gray-200);min-width:20px;"></div>
+    </div>
+
+    <!-- 素材类型筛选 -->
+    <div class="filter-group" id="funnelTypeFilter" style="margin-bottom:16px;">
+      <button class="pill active" data-type="全部">全部</button>
+      <button class="pill" data-type="单品单图">单品单图</button>
+      <button class="pill" data-type="单品多图">单品多图</button>
+      <button class="pill" data-type="多品多图">多品多图</button>
+      <button class="pill" data-type="实拍视频">实拍视频</button>
+      <button class="pill" data-type="混剪视频">混剪视频</button>
+      <button class="pill" data-type="模版视频">模版视频</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:3fr 1fr;gap:12px;">
+
+      <!-- 漏斗 -->
+      <div style="border:1px solid var(--gray-200);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;min-height:260px;">
+        <div style="font-size:12px;color:var(--gray-400);margin-bottom:10px;flex-shrink:0;">各阶段素材数量 · 转化率 · 本周环比变化</div>
+        <div id="materialFunnel"></div>
+      </div>
+
+      <!-- 覆盖率 -->
+      <div class="card">
+        <div class="card-header">商品素材覆盖率</div>
+        <div class="card-body">
+          <div style="text-align:center;padding:10px;background:var(--green-lt);border-radius:8px;border:1px solid #A7F3D0;margin-bottom:12px;">
+            <div style="font-size:28px;font-weight:800;color:var(--green);">65.3%</div>
+            <div style="font-size:11px;color:var(--green);margin-top:2px;">当前商品素材覆盖率</div>
+          </div>
+          <div class="cov-row">
+            <span style="color:var(--gray-500);">候选商品总数</span>
+            <span class="cov-val">18,000</span>
+          </div>
+          <div class="cov-row">
+            <span style="color:var(--gray-500);">已覆盖商品</span>
+            <span class="cov-val">11,754</span>
+          </div>
+          <div style="margin-top:10px;">
+            <div class="usage-bar-label"><span>AI覆盖</span><span>其他覆盖</span></div>
+            <div class="usage-bar" style="height:10px;margin-top:5px;background:var(--gray-100);">
+              <div style="height:100%;border-radius:4px;background:linear-gradient(90deg,var(--green) 44%,#60A5FA 44% 65%);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ── 四、降本增效 ───────────────────────────────────────────────── -->
+  <section class="section">
+    <div class="section-title">降本增效</div>
+    <div class="card">
+      <div class="card-header">
+        各类型素材：产量 × (人工成本 - AI成本) = 成本节省
+        <span id="costSavingBadge" class="badge badge-green">综合降幅 68.5%</span>
+      </div>
+      <div class="card-body" style="padding:0;">
+
+        <!-- 时间周期切换 -->
+        <div id="costPeriodTabs" style="display:flex;border-bottom:1px solid var(--gray-200);background:var(--gray-50);">
+          <button class="period-tab active" data-period="7d">近7天产量</button>
+          <button class="period-tab" data-period="30d">近1个月产量</button>
+          <button class="period-tab" data-period="all">累计产量</button>
+        </div>
+
+        <!-- 公式说明 -->
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--gray-50);border-bottom:1px solid var(--gray-200);flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gray-500);">
+            <span style="padding:2px 8px;background:var(--gray-200);border-radius:4px;font-weight:600;color:var(--gray-700);">产量</span>
+            <span style="font-size:15px;color:var(--gray-400);">×</span>
+            <span style="padding:2px 8px;background:var(--gray-200);border-radius:4px;font-weight:600;color:var(--gray-700);">(人工成本 - AI成本)</span>
+            <span style="font-size:15px;color:var(--gray-400);">=</span>
+            <span style="padding:2px 8px;background:var(--green-lt);border-radius:4px;font-weight:700;color:var(--green);">节省金额</span>
+          </div>
+          <div style="margin-left:auto;white-space:nowrap;">
+            <span style="font-size:12px;color:var(--gray-500);">合计节省</span>
+            <span id="totalCostSaving" style="font-size:20px;font-weight:800;color:var(--green);margin-left:8px;"></span>
+          </div>
+        </div>
+
+        <!-- 表头 -->
+        <div style="display:grid;grid-template-columns:72px 1fr 95px 95px 65px 120px;padding:8px 16px;border-bottom:1px solid var(--gray-200);background:var(--gray-50);">
+          <div style="font-size:11px;font-weight:600;color:var(--gray-400);">素材类型</div>
+          <div id="costVolLabel" style="font-size:11px;font-weight:600;color:var(--gray-400);">近7天产量</div>
+          <div style="font-size:11px;font-weight:600;color:var(--gray-400);text-align:center;">人工成本 <span style="font-weight:400;color:var(--blue);">可编辑</span></div>
+          <div style="font-size:11px;font-weight:600;color:var(--gray-400);text-align:center;">AI成本 <span style="font-weight:400;color:var(--blue);">可编辑</span></div>
+          <div style="font-size:11px;font-weight:600;color:var(--gray-400);text-align:right;">节省/条</div>
+          <div style="font-size:11px;font-weight:600;color:var(--gray-400);text-align:right;">总节省</div>
+        </div>
+
+        <!-- 数据行 -->
+        <div id="costBreakdown"></div>
+
+        <!-- 合计行 -->
+        <div id="costTotalRow" style="display:grid;grid-template-columns:72px 1fr 95px 95px 65px 120px;padding:10px 16px;border-top:2px solid var(--gray-200);background:var(--gray-50);"></div>
+
+      </div>
+    </div>
+  </section>
+
+  <div style="height:40px;"></div>
+
+</main>
+
+<!-- ══ SCRIPTS ════════════════════════════════════════════════════════════ -->
+<script>
+// ── Chart.js defaults ────────────────────────────────────────────────────
+Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+Chart.defaults.font.size   = 11;
+Chart.defaults.color       = '#9CA3AF';
+
+// ── Funnel renderer ──────────────────────────────────────────────────────
+function renderFunnel(containerId, stages) {
+  const max = stages[0].count;
+  const el = document.getElementById(containerId);
+  el.innerHTML = stages.map((s, i) => `
+    <div class="funnel-row">
+      <span class="funnel-label">${s.label}</span>
+      <div class="funnel-bar-wrap">
+        <div class="funnel-bar-fill ${i===0?'first':i===stages.length-1?'last':''}"
+             style="width:${(s.count/max*100).toFixed(1)}%"></div>
+        <span class="funnel-bar-count">${s.count.toLocaleString()}</span>
+      </div>
+      <div class="funnel-meta">
+        ${s.rate  ? `<span class="funnel-rate">${s.rate}</span>` : ''}
+        ${s.delta ? `<span class="funnel-delta">${s.delta}</span>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Hero + mini stats renderer ───────────────────────────────────────────
+function renderHeroSection(d) {
+  const h = d.heroes, ms = d.miniStats;
+  document.getElementById('heroStatsLeft').innerHTML = `
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-header">Top100高消耗素材中AI占比 <span class="badge badge-green">${h.top100.delta}</span></div>
+        <div class="card-body">
+          <div style="display:flex;align-items:flex-end;gap:6px;">
+            <span class="hero-value">${h.top100.pct}</span>
+            <span style="font-size:13px;color:var(--gray-500);margin-bottom:4px;">${h.top100.detail}</span>
+          </div>
+          <div style="margin-top:8px;">
+            <div class="usage-bar-label"><span>AI素材</span><span>${h.top100.barLabel}</span></div>
+            <div class="usage-bar" style="height:8px;margin-top:5px;"><div class="usage-bar-fill" style="width:${h.top100.barPct}%;"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">AI跑量素材占比 <span class="badge badge-green">${h.runRate.delta}</span></div>
+        <div class="card-body">
+          <span class="hero-value">${h.runRate.pct}</span>
+          <div class="hero-desc">AI跑量素材数 / 总跑量素材数<br>单日消耗 ≥ 1000元 定义为跑量</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">单素材生产成本下降 <span class="badge badge-green">${h.cost.delta}</span></div>
+        <div class="card-body">
+          <span class="hero-value">${h.cost.pct}</span>
+          <div class="hero-desc">${h.cost.sub}</div>
+        </div>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="mini-stat">
+        <div><span class="mini-stat-value">${ms.aiPct}</span><span class="mini-stat-delta">${ms.aiDelta}</span></div>
+        <div class="mini-stat-label">AI投放素材占比</div>
+        <div style="margin-top:6px;">
+          <div style="height:5px;background:var(--gray-200);border-radius:3px;overflow:hidden;">
+            <div style="height:100%;width:${ms.aiBar}%;background:var(--blue);border-radius:3px;"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:10px;color:var(--gray-400);">
+            <span>AI在投 <strong style="color:var(--blue);">${ms.aiCount}</strong> 条</span>
+            <span>总在投 <strong>${ms.totalCount}</strong> 条</span>
+          </div>
+        </div>
+      </div>
+      <div class="mini-stat">
+        <div><span class="mini-stat-value">${ms.covPct}</span><span class="mini-stat-delta">${ms.covDelta}</span></div>
+        <div class="mini-stat-label">商品素材覆盖率</div>
+      </div>
+      <div class="mini-stat">
+        <div><span class="mini-stat-value">${ms.adoptPct}</span><span class="mini-stat-delta">${ms.adoptDelta}</span></div>
+        <div class="mini-stat-label">AI选品新客数占比</div>
+      </div>
+    </div>
+  `;
+}
+
+// ── 全链路漏斗：近7天数据 ────────────────────────────────────────────────
+const FUNNEL_DATA_7D = {
+  '全部':   { pass: '72.4%  +7.8pp', stages: [
+    { label: '任务下发', count: 12800 },
+    { label: '成功生成',   count: 12314, rate: '96.2%', delta: '+1.4pp' },
+    { label: '审核通过',   count:  9686, rate: '88.7%', delta: '+5.2pp' },
+    { label: '上线投放',   count:  7903, rate: '81.6%', delta: '+6.9pp' },
+    { label: '产生消耗',   count:  5018, rate: '63.5%', delta: '+8.1pp' },
+    { label: '跑量素材',   count:  1425, rate: '28.4%', delta: '+4.6pp' },
+  ]},
+  '单品单图': { pass: '76.8%  +3.2pp', stages: [
+    { label: '任务下发', count: 5200 },
+    { label: '成功生成',   count: 5049, rate: '97.1%', delta: '+0.9pp' },
+    { label: '审核通过',   count: 4620, rate: '91.5%', delta: '+3.8pp' },
+    { label: '上线投放',   count: 3990, rate: '86.4%', delta: '+4.1pp' },
+    { label: '产生消耗',   count: 2674, rate: '67.0%', delta: '+5.3pp' },
+    { label: '跑量素材',   count:  668, rate: '25.0%', delta: '+2.9pp' },
+  ]},
+  '单品多图': { pass: '69.4%  +6.1pp', stages: [
+    { label: '任务下发', count: 1800 },
+    { label: '成功生成',   count: 1728, rate: '96.0%', delta: '+1.2pp' },
+    { label: '审核通过',   count: 1487, rate: '86.1%', delta: '+4.6pp' },
+    { label: '上线投放',   count: 1190, rate: '80.0%', delta: '+5.8pp' },
+    { label: '产生消耗',   count:  702, rate: '59.0%', delta: '+6.4pp' },
+    { label: '跑量素材',   count:  168, rate: '23.9%', delta: '+3.1pp' },
+  ]},
+  '多品多图': { pass: '63.7%  +8.4pp', stages: [
+    { label: '任务下发', count: 1400 },
+    { label: '成功生成',   count: 1330, rate: '95.0%', delta: '+1.8pp' },
+    { label: '审核通过',   count: 1104, rate: '83.0%', delta: '+6.2pp' },
+    { label: '上线投放',   count:  841, rate: '76.2%', delta: '+7.0pp' },
+    { label: '产生消耗',   count:  462, rate: '54.9%', delta: '+9.1pp' },
+    { label: '跑量素材',   count:  120, rate: '26.0%', delta: '+4.3pp' },
+  ]},
+  '实拍视频': { pass: '59.2%  +5.3pp', stages: [
+    { label: '任务下发', count: 800 },
+    { label: '成功生成',   count: 752, rate: '94.0%', delta: '+2.1pp' },
+    { label: '审核通过',   count: 601, rate: '79.9%', delta: '+4.0pp' },
+    { label: '上线投放',   count: 450, rate: '74.9%', delta: '+5.6pp' },
+    { label: '产生消耗',   count: 247, rate: '54.9%', delta: '+7.2pp' },
+    { label: '跑量素材',   count:  54, rate: '21.9%', delta: '+3.7pp' },
+  ]},
+  '混剪视频': { pass: '77.1%  +9.6pp', stages: [
+    { label: '任务下发', count: 1500 },
+    { label: '成功生成',   count: 1440, rate: '96.0%', delta: '+1.5pp' },
+    { label: '审核通过',   count: 1238, rate: '86.0%', delta: '+6.8pp' },
+    { label: '上线投放',   count: 1040, rate: '84.0%', delta: '+8.3pp' },
+    { label: '产生消耗',   count:  697, rate: '67.0%', delta: '+9.5pp' },
+    { label: '跑量素材',   count:  236, rate: '33.9%', delta: '+6.8pp' },
+  ]},
+  '模版视频': { pass: '74.3%  +7.2pp', stages: [
+    { label: '任务下发', count: 2100 },
+    { label: '成功生成',   count: 2016, rate: '96.0%', delta: '+1.3pp' },
+    { label: '审核通过',   count: 1692, rate: '83.9%', delta: '+5.4pp' },
+    { label: '上线投放',   count: 1388, rate: '82.0%', delta: '+7.1pp' },
+    { label: '产生消耗',   count:  979, rate: '70.5%', delta: '+9.2pp' },
+    { label: '跑量素材',   count:  303, rate: '30.9%', delta: '+5.6pp' },
+  ]},
+};
+
+// ── 全链路漏斗：今日数据（量级约为7天的1/7） ─────────────────────────────
+const FUNNEL_DATA_TODAY = {};
+Object.keys(FUNNEL_DATA_7D).forEach(type => {
+  const src = FUNNEL_DATA_7D[type];
+  FUNNEL_DATA_TODAY[type] = {
+    pass: src.pass,
+    stages: src.stages.map(s => ({ ...s, count: Math.round(s.count / 7) })),
+  };
+});
+
+// ── 全链路漏斗：近30天数据（量级约为7天的4.3倍） ─────────────────────────
+const FUNNEL_DATA_30D = {};
+Object.keys(FUNNEL_DATA_7D).forEach(type => {
+  const src = FUNNEL_DATA_7D[type];
+  FUNNEL_DATA_30D[type] = {
+    pass: src.pass,
+    stages: src.stages.map(s => ({ ...s, count: Math.round(s.count * 4.28) })),
+  };
+});
+
+// ── 时间周期完整数据集 ───────────────────────────────────────────────────
+const TIME_PERIOD_DATA = {
+  '今日': {
+    trendTitle:   'AI素材三大占比趋势（今日）',
+    trendCaption: '广告投放系统 · 今日小时级统计（%）',
+    trendLabels:  ['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','20:00'],
+    trendSeries:  [
+      [39.1,40.0,40.5,41.2,41.8,42.0,42.3,42.4,42.5,42.6,42.6,42.6],
+      [27.5,28.1,29.0,30.2,31.0,33.0,34.5,35.8,37.0,38.1,38.2,38.2],
+      [28.0,29.0,29.0,31.0,32.0,33.0,34.0,34.5,35.0,35.0,35.0,35.0],
+    ],
+    yMin: 20, yMax: 50,
+    funnelDataset: FUNNEL_DATA_TODAY,
+    heroes: {
+      top100:  { pct: '35%',   detail: '35 / 100 条', barLabel: '35 / 100', barPct: 35, delta: '+9.0pp' },
+      runRate: { pct: '31.8%', delta: '+5.9pp' },
+      cost:    { pct: '68.5%', sub: '82元/条 → 26元/条<br>今日节省 <strong style="color:var(--green)">9.9万元</strong>', delta: '+4.2pp' },
+    },
+    miniStats: {
+      aiPct: '42.6%', aiDelta: '+8.4pp', aiCount: '12,354', totalCount: '29,000', aiBar: 42.6,
+      covPct: '65.3%', covDelta: '+27.3pp',
+      adoptPct: '54.8%', adoptDelta: '+6.3pp',
+    },
+    selFunnel: [
+      { label: 'AI推荐商品', count: 1214 },
+      { label: '业务采纳',   count:  665, rate: '54.8%', delta: '+6.3pp' },
+      { label: '生成素材',   count:  588, rate: '48.5%' },
+      { label: '进入投放',   count:  456, rate: '37.6%', delta: '+5.1pp' },
+      { label: '产生消耗',   count:  312, rate: '25.7%' },
+      { label: '跑量商品',   count:   91, rate:  '7.5%' },
+    ],
+    selAdopt: { pct: '54.8%', delta: '+6.3pp', desc: '今日新客中 AI选品贡献 54.8%' },
+  },
+  '近7天': {
+    trendTitle:   'AI素材三大占比趋势（近7天）',
+    trendCaption: '广告投放系统 · 近7天每日统计（%）',
+    trendLabels:  ['07-02','07-03','07-04','07-05','07-06','07-07','07-08'],
+    trendSeries:  [
+      [34.2,35.8,37.1,39.0,40.7,41.5,42.6],
+      [29.5,30.4,32.8,34.1,35.6,37.0,38.2],
+      [26.0,28.0,29.0,31.0,33.0,34.0,35.0],
+    ],
+    yMin: 20, yMax: 50,
+    funnelDataset: FUNNEL_DATA_7D,
+    heroes: {
+      top100:  { pct: '35%',   detail: '35 / 100 条', barLabel: '35 / 100', barPct: 35, delta: '+9.0pp' },
+      runRate: { pct: '31.8%', delta: '+5.9pp' },
+      cost:    { pct: '68.5%', sub: '82元/条 → 26元/条<br>近7天节省 <strong style="color:var(--green)">68.9万元</strong>', delta: '+4.2pp' },
+    },
+    miniStats: {
+      aiPct: '42.6%', aiDelta: '+8.4pp', aiCount: '12,354', totalCount: '29,000', aiBar: 42.6,
+      covPct: '65.3%', covDelta: '+27.3pp',
+      adoptPct: '54.8%', adoptDelta: '+6.3pp',
+    },
+    selFunnel: [
+      { label: 'AI推荐商品', count: 8500 },
+      { label: '业务采纳',   count: 4658, rate: '54.8%', delta: '+6.3pp' },
+      { label: '生成素材',   count: 4120, rate: '48.5%' },
+      { label: '进入投放',   count: 3196, rate: '37.6%', delta: '+5.1pp' },
+      { label: '产生消耗',   count: 2184, rate: '25.7%' },
+      { label: '跑量商品',   count:  642, rate:  '7.6%' },
+    ],
+    selAdopt: { pct: '54.8%', delta: '+6.3pp', desc: '近7天新客中 AI选品贡献 54.8%' },
+  },
+  '近30天': {
+    trendTitle:   'AI素材三大占比趋势（近30天）',
+    trendCaption: '广告投放系统 · 近30天每日统计（%）',
+    trendLabels:  ['06-09','06-10','06-11','06-12','06-13','06-14','06-15','06-16','06-17','06-18','06-19','06-20','06-21','06-22','06-23','06-24','06-25','06-26','06-27','06-28','06-29','06-30','07-01','07-02','07-03','07-04','07-05','07-06','07-07','07-08'],
+    trendSeries:  [
+      [26.5,26.9,27.4,27.8,28.3,28.8,29.2,29.8,30.3,30.9,31.4,32.0,32.5,33.0,33.5,34.2,34.8,35.4,36.0,36.6,37.2,37.9,38.5,39.2,39.8,40.4,40.9,41.4,41.9,42.6],
+      [18.2,18.6,19.0,19.6,20.2,20.8,21.4,22.0,22.6,23.2,23.8,24.4,25.0,25.8,26.5,27.2,28.0,28.8,29.5,30.2,31.0,31.8,32.5,33.2,34.0,34.6,35.1,35.8,36.5,38.2],
+      [14.5,15.0,15.6,16.2,16.9,17.5,18.1,18.8,19.4,20.1,20.8,21.5,22.2,22.9,23.6,24.5,25.2,25.9,26.8,27.5,28.3,29.0,29.8,30.5,31.2,32.0,32.8,33.5,34.2,35.0],
+    ],
+    yMin: 10, yMax: 50,
+    funnelDataset: FUNNEL_DATA_30D,
+    heroes: {
+      top100:  { pct: '35%',   detail: '35 / 100 条', barLabel: '35 / 100', barPct: 35, delta: '+21.0pp' },
+      runRate: { pct: '29.5%', delta: '+18.2pp' },
+      cost:    { pct: '68.5%', sub: '82元/条 → 26元/条<br>近30天节省 <strong style="color:var(--green)">298.2万元</strong>', delta: '+12.6pp' },
+    },
+    miniStats: {
+      aiPct: '37.8%', aiDelta: '+22.1pp', aiCount: '10,962', totalCount: '29,000', aiBar: 37.8,
+      covPct: '65.3%', covDelta: '+27.3pp',
+      adoptPct: '52.3%', adoptDelta: '+18.5pp',
+    },
+    selFunnel: [
+      { label: 'AI推荐商品', count: 36000 },
+      { label: '业务采纳',   count: 18835, rate: '52.3%', delta: '+18.5pp' },
+      { label: '生成素材',   count: 16544, rate: '45.9%' },
+      { label: '进入投放',   count: 12843, rate: '35.7%', delta: '+16.4pp' },
+      { label: '产生消耗',   count:  8772, rate: '24.4%' },
+      { label: '跑量商品',   count:  2572, rate:  '7.1%' },
+    ],
+    selAdopt: { pct: '52.3%', delta: '+18.5pp', desc: '近30天新客中 AI选品贡献 52.3%' },
+  },
+};
+
+// ── 当前状态 ─────────────────────────────────────────────────────────────
+let currentTimePeriod  = '近7天';
+let currentFunnelType  = '全部';
+let trendChartInstance = null;
+
+// ── 渲染全链路漏斗（响应时间/类型双筛选） ────────────────────────────────
+function renderMaterialFunnel(type) {
+  const dataset = TIME_PERIOD_DATA[currentTimePeriod].funnelDataset;
+  const d = dataset[type] || dataset['全部'];
+  renderFunnel('materialFunnel', d.stages);
+  document.getElementById('funnelPassBadge').textContent = '综合投放通过率 ' + d.pass;
+}
+
+// ── 应用时间周期：更新全页所有数据区 ────────────────────────────────────
+function applyTimeFilter(period) {
+  currentTimePeriod = period;
+  const d = TIME_PERIOD_DATA[period];
+
+  // 1. 趋势图 header + caption
+  document.getElementById('trendChartHeader').textContent = d.trendTitle;
+  document.getElementById('trendChartCaption').textContent = d.trendCaption;
+
+  // 2. 趋势图数据
+  const tc = trendChartInstance;
+  tc.data.labels = d.trendLabels;
+  tc.data.datasets[0].data = d.trendSeries[0];
+  tc.data.datasets[1].data = d.trendSeries[2];
+  tc.options.scales.y.min = d.yMin;
+  tc.options.scales.y.max = d.yMax;
+  tc.update();
+
+  // 3. Hero 卡 + mini stats
+  renderHeroSection(d);
+
+  // 4. 全链路漏斗（保留当前选中素材类型）
+  renderMaterialFunnel(currentFunnelType);
+
+}
+
+// ── 初始化趋势图 ─────────────────────────────────────────────────────────
+trendChartInstance = new Chart(document.getElementById('trendChart'), {
+  type: 'line',
+  data: {
+    labels: TIME_PERIOD_DATA['近7天'].trendLabels,
+    datasets: [
+      {
+        label: 'AI投放素材占比',
+        data: TIME_PERIOD_DATA['近7天'].trendSeries[0],
+        borderColor: '#2563EB', backgroundColor: 'rgba(37,99,235,0.08)',
+        borderWidth: 2, pointRadius: 3, fill: true, tension: 0.35,
+      },
+      {
+        label: 'Top100高消耗AI占比',
+        data: TIME_PERIOD_DATA['近7天'].trendSeries[2],
+        borderColor: '#D97706', backgroundColor: 'rgba(217,119,6,0.08)',
+        borderWidth: 2, pointRadius: 3, fill: true, tension: 0.35,
+      },
+    ],
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { position: 'top', labels: { boxWidth: 10, padding: 14 } },
+      tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y}%` } },
+    },
+    scales: {
+      x: { grid: { color: '#F3F4F6' }, ticks: { color: '#9CA3AF', maxTicksLimit: 8 } },
+      y: {
+        min: 20, max: 50, grid: { color: '#F3F4F6' },
+        ticks: { callback: v => v + '%', color: '#9CA3AF' },
+      },
+    },
+  },
+});
+
+// ── 初始渲染 ─────────────────────────────────────────────────────────────
+renderHeroSection(TIME_PERIOD_DATA['近7天']);
+renderMaterialFunnel('全部');
+
+// ── 顶部时间筛选器 ───────────────────────────────────────────────────────
+document.getElementById('timeFilter').addEventListener('click', e => {
+  const btn = e.target.closest('.pill');
+  if (!btn) return;
+  document.querySelectorAll('#timeFilter .pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  applyTimeFilter(btn.dataset.val);
+});
+
+// ── 渠道筛选器（样式切换，mock场景不联动数据） ───────────────────────────
+document.getElementById('channelFilter').addEventListener('click', e => {
+  const btn = e.target.closest('.pill');
+  if (!btn) return;
+  e.currentTarget.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+});
+
+// ── 漏斗素材类型筛选 ────────────────────────────────────────────────────
+document.getElementById('funnelTypeFilter').addEventListener('click', e => {
+  const btn = e.target.closest('.pill');
+  if (!btn) return;
+  document.querySelectorAll('#funnelTypeFilter .pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  currentFunnelType = btn.dataset.type;
+  renderMaterialFunnel(currentFunnelType);
+});
+
+// ── Cost breakdown table ─────────────────────────────────────────────────
+const COST_TYPE_LIST = ['单品单图', '单品多图', '多品多图', '轮播视频', '混剪视频', '实拍视频'];
+const PERIOD_VOLS = {
+  '7d':  [5800,  2400,  1400,  900,   1450,  800  ],
+  '30d': [24500, 10200, 5800,  3800,  6200,  3400 ],
+  'all': [89000, 38000, 22000, 14000, 24000, 12000],
+};
+const PERIOD_LABEL_MAP = { '7d': '近7天', '30d': '近1个月', 'all': '累计' };
+const currentCosts = {
+  单品单图: { labor: 9,   ai: 0.32 },
+  单品多图: { labor: 28,  ai: 0.96 },
+  多品多图: { labor: 14,  ai: 2.88 },
+  轮播视频: { labor: 53,  ai: 2    },
+  混剪视频: { labor: 70,  ai: 2.78 },
+  实拍视频: { labor: 70,  ai: 2.78 },
+};
+let activeCostPeriod = '7d';
+
+function formatMoney(yuan) {
+  if (yuan >= 10000) return (yuan / 10000).toFixed(1) + '万元';
+  return yuan.toLocaleString() + '元';
+}
+
+function renderCostTable() {
+  const vols = PERIOD_VOLS[activeCostPeriod];
+  const rows = COST_TYPE_LIST.map((type, i) => {
+    const vol = vols[i];
+    const { labor, ai } = currentCosts[type];
+    const savePerUnit = Math.max(0, labor - ai);
+    const totalSave   = vol * savePerUnit;
+    return { type, vol, labor, ai, savePerUnit, totalSave };
+  });
+
+  const maxVol  = Math.max(...rows.map(r => r.vol));
+  const maxSave = Math.max(...rows.map(r => r.totalSave), 1);
+  const totalVol  = rows.reduce((s, r) => s + r.vol, 0);
+  const totalSave = rows.reduce((s, r) => s + r.totalSave, 0);
+  const label = PERIOD_LABEL_MAP[activeCostPeriod];
+
+  document.getElementById('totalCostSaving').textContent = formatMoney(totalSave);
+  document.getElementById('costVolLabel').textContent = label + '产量';
+
+  document.getElementById('costBreakdown').innerHTML = rows.map(r => {
+    const volPct  = (r.vol  / maxVol  * 100).toFixed(1);
+    const savePct = (r.totalSave / maxSave * 100).toFixed(1);
+    return `
+    <div style="display:grid;grid-template-columns:72px 1fr 95px 95px 65px 120px;padding:9px 16px;border-bottom:1px solid var(--gray-100);align-items:center;">
+      <div style="font-size:12px;font-weight:600;color:var(--gray-700);">${r.type}</div>
+      <div>
+        <div style="font-size:11px;color:var(--gray-500);margin-bottom:3px;">${r.vol.toLocaleString()} 条</div>
+        <div style="height:7px;background:var(--gray-100);border-radius:4px;overflow:hidden;">
+          <div style="height:100%;width:${volPct}%;background:#93C5FD;border-radius:4px;"></div>
+        </div>
+      </div>
+      <div style="text-align:center;">
+        <input class="cost-input" data-type="${r.type}" data-field="labor" value="${r.labor}" />
+        <div style="font-size:10px;color:var(--gray-400);margin-top:2px;">元/条</div>
+      </div>
+      <div style="text-align:center;">
+        <input class="cost-input" data-type="${r.type}" data-field="ai" value="${r.ai}" />
+        <div style="font-size:10px;color:var(--gray-400);margin-top:2px;">元/条</div>
+      </div>
+      <div style="text-align:right;font-size:12px;font-weight:700;color:var(--green);">
+        -${r.savePerUnit % 1 === 0 ? r.savePerUnit : r.savePerUnit.toFixed(2)}元
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:13px;font-weight:700;color:var(--green);">${formatMoney(r.totalSave)}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('costTotalRow').innerHTML = `
+    <div style="font-size:12px;font-weight:700;color:var(--gray-900);">合计</div>
+    <div style="font-size:12px;font-weight:700;color:var(--gray-700);">${totalVol.toLocaleString()} 条</div>
+    <div style="font-size:12px;color:var(--gray-400);text-align:center;">—</div>
+    <div style="font-size:12px;color:var(--gray-400);text-align:center;">—</div>
+    <div style="font-size:12px;color:var(--gray-400);text-align:right;">—</div>
+    <div style="font-size:14px;font-weight:800;color:var(--green);text-align:right;">= ${formatMoney(totalSave)}</div>
+  `;
+}
+
+renderCostTable();
+
+document.getElementById('costPeriodTabs').addEventListener('click', e => {
+  const btn = e.target.closest('.period-tab');
+  if (!btn) return;
+  document.querySelectorAll('#costPeriodTabs .period-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeCostPeriod = btn.dataset.period;
+  renderCostTable();
+});
+
+document.getElementById('costBreakdown').addEventListener('change', e => {
+  const input = e.target.closest('.cost-input');
+  if (!input) return;
+  const val = parseFloat(input.value);
+  if (isNaN(val) || val < 0) return;
+  currentCosts[input.dataset.type][input.dataset.field] = val;
+  renderCostTable();
+});
+</script>
+</body>
+</html>

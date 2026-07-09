@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>AI广告素材增长驾驶舱</title>
+  <meta http-equiv="Cache-Control" content="no-cache">
+  <script>
+    var __v = new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14);
+  </script>
+  <style>
+    body { font-family: -apple-system, "PingFang SC", sans-serif; display:flex; align-items:center; justify-content:center; min-height:100vh; margin:0; background: linear-gradient(135deg,#1e3a8a,#2563eb); color:white; }
+    .box { text-align:center; padding:48px 56px; background:rgba(255,255,255,0.12); border-radius:20px; backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,0.2); }
+    h1 { margin:0 0 8px; font-size:24px; font-weight:700; }
+    p  { margin:0 0 24px; font-size:14px; opacity:.75; }
+    a  { display:inline-block; padding:12px 36px; background:white; color:#2563eb; border-radius:24px; text-decoration:none; font-weight:600; font-size:15px; transition:opacity .15s; }
+    a:hover { opacity:.85; }
+    .sub { margin-top:20px; font-size:11px; opacity:.5; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>📊 AI广告素材增长驾驶舱</h1>
+    <p>从选品、素材生成到投放跑量的 AI 经营监控</p>
+    <a id="enter" href="#">进入驾驶舱</a>
+    <div class="sub">3 秒后自动跳转 · <span id="t"></span></div>
+  </div>
+  <script>
+    var url = 'ai_ad_material_dashboard.html?v=' + __v;
+    document.getElementById('enter').href = url;
+    document.getElementById('t').textContent = new Date().toLocaleString('zh-CN');
+    setTimeout(function() { location.href = url; }, 3000);
+  </script>
+</body>
+</html>
