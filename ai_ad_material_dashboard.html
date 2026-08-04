@@ -352,6 +352,42 @@
     .cov-row:last-child { border-bottom: none; }
     .cov-val { font-weight: 700; color: var(--gray-900); }
 
+    /* ── 人工 vs AI 效果对比 ── */
+    .cmp-metric {
+      display: grid;
+      grid-template-columns: 64px 1fr 1fr 72px;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--gray-100);
+      font-size: 12px;
+    }
+    .cmp-metric:last-child { border-bottom: none; padding-bottom: 0; }
+    .cmp-metric:first-of-type { padding-top: 0; }
+    .cmp-label { color: var(--gray-500); font-weight: 600; }
+    .cmp-side { text-align: center; }
+    .cmp-side-name { font-size: 10px; color: var(--gray-400); margin-bottom: 2px; }
+    .cmp-side-val { font-size: 15px; font-weight: 700; color: var(--gray-900); }
+    .cmp-side.ai .cmp-side-val { color: var(--blue); }
+    .cmp-delta { text-align: right; font-size: 11px; font-weight: 600; }
+    .cmp-delta.up { color: var(--green); }
+    .cmp-delta.down { color: var(--red); }
+    .cmp-delta.flat { color: var(--gray-400); }
+    .cmp-col-head {
+      display: grid;
+      grid-template-columns: 64px 1fr 1fr 72px;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--gray-200);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--gray-400);
+      text-align: center;
+    }
+    .cmp-col-head span:first-child { text-align: left; }
+    .cmp-col-head span:last-child { text-align: right; }
+
     /* ── Improvement dot list ── */
     .improve-item { display: flex; gap: 10px; margin-bottom: 14px; }
     .improve-dot {
@@ -379,6 +415,87 @@
     .period-tab:last-child { border-right: none; }
     .period-tab.active { background: white; color: var(--blue); font-weight: 700; }
     .period-tab:hover:not(.active) { background: var(--gray-100); }
+
+    /* ── 成本=统一绿色 / 时间=统一橙色 ── */
+    .eff-card {
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--gray-200);
+      background: white;
+    }
+    .eff-card.cost {
+      --eff: var(--green);
+      --eff-lt: var(--green-lt);
+      --eff-bar: #6EE7B7;
+      border-left: 4px solid var(--eff);
+    }
+    .eff-card.time {
+      --eff: var(--orange);
+      --eff-lt: var(--orange-lt);
+      --eff-bar: #FDBA74;
+      border-left: 4px solid var(--eff);
+    }
+    .eff-block-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--gray-200);
+      font-size: 14px;
+      font-weight: 700;
+      background: var(--eff-lt);
+      color: var(--eff);
+    }
+    .eff-block-tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.75);
+      color: inherit;
+      letter-spacing: 0.5px;
+    }
+    .eff-result,
+    .eff-save { color: var(--eff); }
+    .eff-card .period-tab.active { color: var(--eff); }
+    .eff-formula-out {
+      background: var(--eff-lt);
+      color: var(--eff);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .eff-unit {
+      display: inline;
+      font-size: inherit;
+      font-weight: inherit;
+      padding: 0;
+      margin-left: 2px;
+      border-radius: 0;
+      vertical-align: baseline;
+      background: transparent;
+      color: inherit;
+      white-space: nowrap;
+    }
+    .eff-th-save {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gray-400);
+      text-align: right;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+    .eff-edit-hint { font-weight: 400; color: var(--eff); }
+    .eff-card .cost-input:focus {
+      outline: none;
+      border-color: var(--eff);
+      background: var(--eff-lt);
+    }
+    .eff-vol-bar {
+      height: 100%;
+      border-radius: 4px;
+      background: var(--eff-bar);
+    }
 
     /* ── Editable cost inputs ── */
     .cost-input {
@@ -459,11 +576,7 @@
 
   <!-- ── 三、全链路质量漏斗 ─────────────────────────────────────────── -->
   <section class="section">
-    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-      <div class="section-title" style="margin-bottom:0;flex:none;">AI素材全链路质量漏斗</div>
-      <span class="badge badge-blue" id="funnelPassBadge" style="font-size:12px;">综合投放通过率 72.4%&nbsp; +7.8pp</span>
-      <div style="flex:1;height:1px;background:var(--gray-200);min-width:20px;"></div>
-    </div>
+    <div class="section-title">AI素材全链路生产投放漏斗</div>
 
     <!-- 素材类型筛选 -->
     <div class="filter-group" id="funnelTypeFilter" style="margin-bottom:16px;">
@@ -488,22 +601,27 @@
       <div class="card">
         <div class="card-header">商品素材覆盖率</div>
         <div class="card-body">
+          <div class="filter-group" id="coverageScopeFilter" style="margin-bottom:12px;">
+            <button class="pill active" data-scope="全部">全部</button>
+            <button class="pill" data-scope="SDPA">SDPA</button>
+            <button class="pill" data-scope="MDPA">MDPA</button>
+          </div>
           <div style="text-align:center;padding:10px;background:var(--green-lt);border-radius:8px;border:1px solid #A7F3D0;margin-bottom:12px;">
-            <div style="font-size:28px;font-weight:800;color:var(--green);">65.3%</div>
+            <div id="covPctValue" style="font-size:28px;font-weight:800;color:var(--green);">65.3%</div>
             <div style="font-size:11px;color:var(--green);margin-top:2px;">当前商品素材覆盖率</div>
           </div>
           <div class="cov-row">
             <span style="color:var(--gray-500);">候选商品总数</span>
-            <span class="cov-val">18,000</span>
+            <span class="cov-val" id="covTotal">18,000</span>
           </div>
           <div class="cov-row">
             <span style="color:var(--gray-500);">已覆盖商品</span>
-            <span class="cov-val">11,754</span>
+            <span class="cov-val" id="covCovered">11,754</span>
           </div>
           <div style="margin-top:10px;">
             <div class="usage-bar-label"><span>AI覆盖</span><span>其他覆盖</span></div>
             <div class="usage-bar" style="height:10px;margin-top:5px;background:var(--gray-100);">
-              <div style="height:100%;border-radius:4px;background:linear-gradient(90deg,var(--green) 44%,#60A5FA 44% 65%);"></div>
+              <div id="covBarFill" style="height:100%;border-radius:4px;background:linear-gradient(90deg,var(--green) 44%,#60A5FA 44% 65%);"></div>
             </div>
           </div>
         </div>
@@ -514,53 +632,111 @@
 
   <div class="divider"></div>
 
+  <!-- ── 人工 vs AI 投放效果对比 ─────────────────────────────────────── -->
+  <section class="section">
+    <div class="section-title">人工 vs AI 投放效果对比</div>
+    <div style="font-size:12px;color:var(--gray-400);margin:-4px 0 12px;">按素材大类对比 CTR、CVR、ARPU、新客成本 · 随顶部时间周期联动</div>
+    <div class="grid-2" id="effectCompareGrid"></div>
+  </section>
+
+  <div class="divider"></div>
+
   <!-- ── 四、降本增效 ───────────────────────────────────────────────── -->
   <section class="section">
     <div class="section-title">降本增效</div>
-    <div class="card">
-      <div class="card-header">
-        各类型素材：产量 × (人工成本 - AI成本) = 成本节省
+
+    <!-- 成本节省 -->
+    <div class="eff-card cost">
+      <div class="eff-block-title">
+        成本节省
+        <span class="eff-block-tag">金额</span>
+        <span style="margin-left:auto;font-size:12px;font-weight:500;opacity:0.85;">产量 × (人工成本 − AI成本)</span>
+      </div>
+      <div class="card-header" style="border-left:none;">
+        各类型素材生产成本对比与合计节省金额
         <span id="costSavingBadge" class="badge badge-green">综合降幅 68.5%</span>
       </div>
       <div class="card-body" style="padding:0;">
 
-        <!-- 时间周期切换 -->
         <div id="costPeriodTabs" style="display:flex;border-bottom:1px solid var(--gray-200);background:var(--gray-50);">
           <button class="period-tab active" data-period="7d">近7天产量</button>
           <button class="period-tab" data-period="30d">近1个月产量</button>
           <button class="period-tab" data-period="all">累计产量</button>
         </div>
 
-        <!-- 公式说明 -->
         <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--gray-50);border-bottom:1px solid var(--gray-200);flex-wrap:wrap;">
           <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gray-500);">
             <span style="padding:2px 8px;background:var(--gray-200);border-radius:4px;font-weight:600;color:var(--gray-700);">产量</span>
             <span style="font-size:15px;color:var(--gray-400);">×</span>
             <span style="padding:2px 8px;background:var(--gray-200);border-radius:4px;font-weight:600;color:var(--gray-700);">(人工成本 - AI成本)</span>
             <span style="font-size:15px;color:var(--gray-400);">=</span>
-            <span style="padding:2px 8px;background:var(--green-lt);border-radius:4px;font-weight:700;color:var(--green);">节省金额</span>
+            <span class="eff-formula-out">节省金额</span>
           </div>
           <div style="margin-left:auto;white-space:nowrap;">
             <span style="font-size:12px;color:var(--gray-500);">合计节省</span>
-            <span id="totalCostSaving" style="font-size:20px;font-weight:800;color:var(--green);margin-left:8px;"></span>
+            <span id="totalCostSaving" class="eff-result" style="font-size:20px;font-weight:800;margin-left:8px;"></span>
           </div>
         </div>
 
-        <!-- 表头 -->
-        <div style="display:grid;grid-template-columns:72px 1fr 95px 95px 65px 120px;padding:8px 16px;border-bottom:1px solid var(--gray-200);background:var(--gray-50);">
+        <div style="display:grid;grid-template-columns:72px 1fr 95px 95px 88px 120px;padding:8px 16px;border-bottom:1px solid var(--gray-200);background:var(--gray-50);">
           <div style="font-size:11px;font-weight:600;color:var(--gray-400);">素材类型</div>
           <div id="costVolLabel" style="font-size:11px;font-weight:600;color:var(--gray-400);">近7天产量</div>
-          <div style="font-size:11px;font-weight:600;color:var(--gray-400);text-align:center;">人工成本 <span style="font-weight:400;color:var(--blue);">可编辑</span></div>
-          <div style="font-size:11px;font-weight:600;color:var(--gray-400);text-align:center;">AI成本 <span style="font-weight:400;color:var(--blue);">可编辑</span></div>
-          <div style="font-size:11px;font-weight:600;color:var(--gray-400);text-align:right;">节省/条</div>
-          <div style="font-size:11px;font-weight:600;color:var(--gray-400);text-align:right;">总节省</div>
+          <div style="font-size:11px;font-weight:600;color:var(--gray-400);text-align:center;">人工成本 <span class="eff-edit-hint">可编辑</span></div>
+          <div style="font-size:11px;font-weight:600;color:var(--gray-400);text-align:center;">AI成本 <span class="eff-edit-hint">可编辑</span></div>
+          <div class="eff-th-save">节省/条<span class="eff-unit"> 元</span></div>
+          <div class="eff-th-save">总节省<span class="eff-unit"> 金额</span></div>
         </div>
 
-        <!-- 数据行 -->
         <div id="costBreakdown"></div>
+        <div id="costTotalRow" style="display:grid;grid-template-columns:72px 1fr 95px 95px 88px 120px;padding:10px 16px;border-top:2px solid var(--gray-200);background:var(--gray-50);"></div>
 
-        <!-- 合计行 -->
-        <div id="costTotalRow" style="display:grid;grid-template-columns:72px 1fr 95px 95px 65px 120px;padding:10px 16px;border-top:2px solid var(--gray-200);background:var(--gray-50);"></div>
+      </div>
+    </div>
+
+    <!-- 时间节省 -->
+    <div class="eff-card time" style="margin-top:14px;">
+      <div class="eff-block-title">
+        时间节省
+        <span class="eff-block-tag">工时</span>
+        <span style="margin-left:auto;font-size:12px;font-weight:500;opacity:0.85;">产量 × (人工工时 − AI生产工时)</span>
+      </div>
+      <div class="card-header" style="border-left:none;">
+        各类型素材生产工时对比与合计节省时间
+        <span id="timeSavingBadge" class="badge badge-orange">综合降幅 —</span>
+      </div>
+      <div class="card-body" style="padding:0;">
+
+        <div id="timePeriodTabs" style="display:flex;border-bottom:1px solid var(--gray-200);background:var(--gray-50);">
+          <button class="period-tab active" data-period="7d">近7天产量</button>
+          <button class="period-tab" data-period="30d">近1个月产量</button>
+          <button class="period-tab" data-period="all">累计产量</button>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--gray-50);border-bottom:1px solid var(--gray-200);flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gray-500);">
+            <span style="padding:2px 8px;background:var(--gray-200);border-radius:4px;font-weight:600;color:var(--gray-700);">产量</span>
+            <span style="font-size:15px;color:var(--gray-400);">×</span>
+            <span style="padding:2px 8px;background:var(--gray-200);border-radius:4px;font-weight:600;color:var(--gray-700);">(人工工时 - AI生产工时)</span>
+            <span style="font-size:15px;color:var(--gray-400);">=</span>
+            <span class="eff-formula-out">节省时间</span>
+          </div>
+          <div style="margin-left:auto;white-space:nowrap;">
+            <span style="font-size:12px;color:var(--gray-500);">合计节省</span>
+            <span id="totalTimeSaving" class="eff-result" style="font-size:20px;font-weight:800;margin-left:8px;"></span>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:72px 1fr 95px 95px 88px 120px;padding:8px 16px;border-bottom:1px solid var(--gray-200);background:var(--gray-50);">
+          <div style="font-size:11px;font-weight:600;color:var(--gray-400);">素材类型</div>
+          <div id="timeVolLabel" style="font-size:11px;font-weight:600;color:var(--gray-400);">近7天产量</div>
+          <div style="font-size:11px;font-weight:600;color:var(--gray-400);text-align:center;">人工工时 <span class="eff-edit-hint">可编辑</span></div>
+          <div style="font-size:11px;font-weight:600;color:var(--gray-400);text-align:center;">AI工时 <span class="eff-edit-hint">可编辑</span></div>
+          <div class="eff-th-save">节省/条<span class="eff-unit"> 小时</span></div>
+          <div class="eff-th-save">总节省<span class="eff-unit"> 人天</span></div>
+        </div>
+
+        <div id="timeBreakdown"></div>
+        <div id="timeTotalRow" style="display:grid;grid-template-columns:72px 1fr 95px 95px 88px 120px;padding:10px 16px;border-top:2px solid var(--gray-200);background:var(--gray-50);"></div>
 
       </div>
     </div>
@@ -843,7 +1019,6 @@ function renderMaterialFunnel(type) {
   const dataset = TIME_PERIOD_DATA[currentTimePeriod].funnelDataset;
   const d = dataset[type] || dataset['全部'];
   renderFunnel('materialFunnel', d.stages);
-  document.getElementById('funnelPassBadge').textContent = '综合投放通过率 ' + d.pass;
 }
 
 // ── 应用时间周期：更新全页所有数据区 ────────────────────────────────────
@@ -869,6 +1044,9 @@ function applyTimeFilter(period) {
 
   // 4. 全链路漏斗（保留当前选中素材类型）
   renderMaterialFunnel(currentFunnelType);
+
+  // 5. 人工 vs AI 效果对比
+  renderEffectCompare(period);
 
 }
 
@@ -940,6 +1118,133 @@ document.getElementById('funnelTypeFilter').addEventListener('click', e => {
   renderMaterialFunnel(currentFunnelType);
 });
 
+// ── 商品素材覆盖率：全部 / SDPA / MDPA ──────────────────────────────────
+const COVERAGE_DATA = {
+  '全部': { pct: 65.3, total: 18000, covered: 11754, aiShare: 44, otherShare: 21 },
+  'SDPA': { pct: 71.8, total: 10200, covered:  7324, aiShare: 51, otherShare: 21 },
+  'MDPA': { pct: 56.7, total:  7800, covered:  4420, aiShare: 35, otherShare: 22 },
+};
+
+function renderCoverage(scope) {
+  const d = COVERAGE_DATA[scope] || COVERAGE_DATA['全部'];
+  const end = d.aiShare + d.otherShare;
+  document.getElementById('covPctValue').textContent = d.pct.toFixed(1) + '%';
+  document.getElementById('covTotal').textContent = d.total.toLocaleString();
+  document.getElementById('covCovered').textContent = d.covered.toLocaleString();
+  document.getElementById('covBarFill').style.background =
+    `linear-gradient(90deg,var(--green) ${d.aiShare}%,#60A5FA ${d.aiShare}% ${end}%)`;
+}
+
+renderCoverage('全部');
+
+document.getElementById('coverageScopeFilter').addEventListener('click', e => {
+  const btn = e.target.closest('.pill');
+  if (!btn) return;
+  document.querySelectorAll('#coverageScopeFilter .pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  renderCoverage(btn.dataset.scope);
+});
+
+// ── 人工 vs AI 投放效果对比（图片 / 视频） ───────────────────────────────
+const EFFECT_COMPARE_DATA = {
+  '今日': {
+    图片: {
+      CTR:  { labor: 1.72, ai: 1.98, unit: '%' },
+      CVR:  { labor: 2.21, ai: 2.45, unit: '%' },
+      ARPU: { labor: 11.8, ai: 12.6, unit: '元' },
+      新客成本: { labor: 29.5, ai: 24.8, unit: '元', lowerBetter: true },
+    },
+    视频: {
+      CTR:  { labor: 2.15, ai: 2.38, unit: '%' },
+      CVR:  { labor: 2.92, ai: 3.05, unit: '%' },
+      ARPU: { labor: 17.4, ai: 18.1, unit: '元' },
+      新客成本: { labor: 36.2, ai: 31.0, unit: '元', lowerBetter: true },
+    },
+  },
+  '近7天': {
+    图片: {
+      CTR:  { labor: 1.85, ai: 2.12, unit: '%' },
+      CVR:  { labor: 2.35, ai: 2.58, unit: '%' },
+      ARPU: { labor: 12.5, ai: 13.8, unit: '元' },
+      新客成本: { labor: 28.0, ai: 22.4, unit: '元', lowerBetter: true },
+    },
+    视频: {
+      CTR:  { labor: 2.28, ai: 2.51, unit: '%' },
+      CVR:  { labor: 3.10, ai: 3.02, unit: '%' },
+      ARPU: { labor: 18.2, ai: 19.5, unit: '元' },
+      新客成本: { labor: 35.0, ai: 29.6, unit: '元', lowerBetter: true },
+    },
+  },
+  '近30天': {
+    图片: {
+      CTR:  { labor: 1.68, ai: 2.05, unit: '%' },
+      CVR:  { labor: 2.18, ai: 2.52, unit: '%' },
+      ARPU: { labor: 11.9, ai: 13.4, unit: '元' },
+      新客成本: { labor: 31.2, ai: 23.5, unit: '元', lowerBetter: true },
+    },
+    视频: {
+      CTR:  { labor: 2.05, ai: 2.42, unit: '%' },
+      CVR:  { labor: 2.88, ai: 2.96, unit: '%' },
+      ARPU: { labor: 16.8, ai: 18.9, unit: '元' },
+      新客成本: { labor: 38.4, ai: 30.2, unit: '元', lowerBetter: true },
+    },
+  },
+};
+
+function formatEffectVal(val, unit) {
+  if (unit === '%') return val.toFixed(2) + '%';
+  return val.toFixed(1) + unit;
+}
+
+function calcEffectDelta(m) {
+  const diff = m.ai - m.labor;
+  const better = m.lowerBetter ? (diff < 0) : (diff > 0);
+  const worse  = m.lowerBetter ? (diff > 0) : (diff < 0);
+  let text;
+  if (m.unit === '%') {
+    text = (diff >= 0 ? '+' : '') + diff.toFixed(2) + 'pp';
+  } else {
+    text = (diff >= 0 ? '+' : '') + diff.toFixed(1) + '元';
+  }
+  const cls = Math.abs(diff) < 0.005 ? 'flat' : (better ? 'up' : (worse ? 'down' : 'flat'));
+  return { text, cls };
+}
+
+function renderEffectCompare(period) {
+  const data = EFFECT_COMPARE_DATA[period] || EFFECT_COMPARE_DATA['近7天'];
+  const metrics = ['CTR', 'CVR', 'ARPU', '新客成本'];
+  document.getElementById('effectCompareGrid').innerHTML = ['图片', '视频'].map(type => {
+    const block = data[type];
+    const rows = metrics.map(key => {
+      const m = block[key];
+      const d = calcEffectDelta(m);
+      return `
+        <div class="cmp-metric">
+          <div class="cmp-label">${key}</div>
+          <div class="cmp-side">
+            <div class="cmp-side-val">${formatEffectVal(m.labor, m.unit)}</div>
+          </div>
+          <div class="cmp-side ai">
+            <div class="cmp-side-val">${formatEffectVal(m.ai, m.unit)}</div>
+          </div>
+          <div class="cmp-delta ${d.cls}">${d.text}</div>
+        </div>`;
+    }).join('');
+    return `
+      <div class="card">
+        <div class="card-header">${type}素材 · 人工 vs AI</div>
+        <div class="card-body">
+          <div class="cmp-col-head">
+            <span>指标</span><span>人工素材</span><span>AI素材</span><span>差值</span>
+          </div>
+          ${rows}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+renderEffectCompare('近7天');
+
 // ── Cost breakdown table ─────────────────────────────────────────────────
 const COST_TYPE_LIST = ['单品单图', '单品多图', '多品多图', '轮播视频', '混剪视频', '实拍视频'];
 const PERIOD_VOLS = {
@@ -974,7 +1279,6 @@ function renderCostTable() {
   });
 
   const maxVol  = Math.max(...rows.map(r => r.vol));
-  const maxSave = Math.max(...rows.map(r => r.totalSave), 1);
   const totalVol  = rows.reduce((s, r) => s + r.vol, 0);
   const totalSave = rows.reduce((s, r) => s + r.totalSave, 0);
   const label = PERIOD_LABEL_MAP[activeCostPeriod];
@@ -984,14 +1288,13 @@ function renderCostTable() {
 
   document.getElementById('costBreakdown').innerHTML = rows.map(r => {
     const volPct  = (r.vol  / maxVol  * 100).toFixed(1);
-    const savePct = (r.totalSave / maxSave * 100).toFixed(1);
     return `
-    <div style="display:grid;grid-template-columns:72px 1fr 95px 95px 65px 120px;padding:9px 16px;border-bottom:1px solid var(--gray-100);align-items:center;">
+    <div style="display:grid;grid-template-columns:72px 1fr 95px 95px 88px 120px;padding:9px 16px;border-bottom:1px solid var(--gray-100);align-items:center;">
       <div style="font-size:12px;font-weight:600;color:var(--gray-700);">${r.type}</div>
       <div>
         <div style="font-size:11px;color:var(--gray-500);margin-bottom:3px;">${r.vol.toLocaleString()} 条</div>
         <div style="height:7px;background:var(--gray-100);border-radius:4px;overflow:hidden;">
-          <div style="height:100%;width:${volPct}%;background:#93C5FD;border-radius:4px;"></div>
+          <div class="eff-vol-bar" style="width:${volPct}%;"></div>
         </div>
       </div>
       <div style="text-align:center;">
@@ -1002,11 +1305,11 @@ function renderCostTable() {
         <input class="cost-input" data-type="${r.type}" data-field="ai" value="${r.ai}" />
         <div style="font-size:10px;color:var(--gray-400);margin-top:2px;">元/条</div>
       </div>
-      <div style="text-align:right;font-size:12px;font-weight:700;color:var(--green);">
+      <div class="eff-save" style="text-align:right;font-size:12px;font-weight:700;">
         -${r.savePerUnit % 1 === 0 ? r.savePerUnit : r.savePerUnit.toFixed(2)}元
       </div>
       <div style="text-align:right;">
-        <div style="font-size:13px;font-weight:700;color:var(--green);">${formatMoney(r.totalSave)}</div>
+        <div class="eff-save" style="font-size:13px;font-weight:700;">${formatMoney(r.totalSave)}</div>
       </div>
     </div>`;
   }).join('');
@@ -1017,7 +1320,7 @@ function renderCostTable() {
     <div style="font-size:12px;color:var(--gray-400);text-align:center;">—</div>
     <div style="font-size:12px;color:var(--gray-400);text-align:center;">—</div>
     <div style="font-size:12px;color:var(--gray-400);text-align:right;">—</div>
-    <div style="font-size:14px;font-weight:800;color:var(--green);text-align:right;">= ${formatMoney(totalSave)}</div>
+    <div class="eff-save" style="font-size:14px;font-weight:800;text-align:right;">= ${formatMoney(totalSave)}</div>
   `;
 }
 
@@ -1039,6 +1342,112 @@ document.getElementById('costBreakdown').addEventListener('change', e => {
   if (isNaN(val) || val < 0) return;
   currentCosts[input.dataset.type][input.dataset.field] = val;
   renderCostTable();
+});
+
+// ── Time saving breakdown（产量 × (人工工时 - AI工时)） ─────────────────
+// 默认工时为占位参数，可在前端编辑；后续可替换为正式业务数值
+const currentHours = {
+  单品单图: { labor: 0.2,  ai: 0.05 },
+  单品多图: { labor: 0.3,  ai: 0.10 },
+  多品多图: { labor: 0.5,  ai: 0.15 },
+  轮播视频: { labor: 1.0,  ai: 0.20 },
+  混剪视频: { labor: 2.0,  ai: 0.25 },
+  实拍视频: { labor: 4.0,  ai: 0.25 },
+};
+let activeTimePeriod = '7d';
+
+function formatHours(hours) {
+  if (hours >= 8) {
+    const manDays = hours / 8;
+    if (manDays >= 10000) return (manDays / 10000).toFixed(1) + '万人天';
+    if (manDays >= 1) return manDays.toFixed(1) + '人天';
+  }
+  if (hours >= 10000) return (hours / 10000).toFixed(1) + '万小时';
+  const text = hours % 1 === 0 ? hours.toLocaleString() : hours.toFixed(1);
+  return text + '小时';
+}
+
+function formatHourUnit(h) {
+  return (h % 1 === 0 ? h : Number(h).toFixed(2)) + '小时';
+}
+
+function renderTimeTable() {
+  const vols = PERIOD_VOLS[activeTimePeriod];
+  const rows = COST_TYPE_LIST.map((type, i) => {
+    const vol = vols[i];
+    const { labor, ai } = currentHours[type];
+    const savePerUnit = Math.max(0, labor - ai);
+    const totalSave   = vol * savePerUnit;
+    return { type, vol, labor, ai, savePerUnit, totalSave };
+  });
+
+  const maxVol    = Math.max(...rows.map(r => r.vol));
+  const totalVol  = rows.reduce((s, r) => s + r.vol, 0);
+  const totalSave = rows.reduce((s, r) => s + r.totalSave, 0);
+  const totalLaborHours = rows.reduce((s, r) => s + r.vol * r.labor, 0);
+  const dropPct = totalLaborHours > 0 ? ((totalSave / totalLaborHours) * 100).toFixed(1) : '0.0';
+  const label = PERIOD_LABEL_MAP[activeTimePeriod];
+
+  document.getElementById('totalTimeSaving').textContent = formatHours(totalSave);
+  document.getElementById('timeVolLabel').textContent = label + '产量';
+  document.getElementById('timeSavingBadge').textContent = '综合降幅 ' + dropPct + '%';
+
+  document.getElementById('timeBreakdown').innerHTML = rows.map(r => {
+    const volPct = (r.vol / maxVol * 100).toFixed(1);
+    return `
+    <div style="display:grid;grid-template-columns:72px 1fr 95px 95px 88px 120px;padding:9px 16px;border-bottom:1px solid var(--gray-100);align-items:center;">
+      <div style="font-size:12px;font-weight:600;color:var(--gray-700);">${r.type}</div>
+      <div>
+        <div style="font-size:11px;color:var(--gray-500);margin-bottom:3px;">${r.vol.toLocaleString()} 条</div>
+        <div style="height:7px;background:var(--gray-100);border-radius:4px;overflow:hidden;">
+          <div class="eff-vol-bar" style="width:${volPct}%;"></div>
+        </div>
+      </div>
+      <div style="text-align:center;">
+        <input class="cost-input" data-type="${r.type}" data-field="labor" value="${r.labor}" />
+        <div style="font-size:10px;color:var(--gray-400);margin-top:2px;">小时/条</div>
+      </div>
+      <div style="text-align:center;">
+        <input class="cost-input" data-type="${r.type}" data-field="ai" value="${r.ai}" />
+        <div style="font-size:10px;color:var(--gray-400);margin-top:2px;">小时/条</div>
+      </div>
+      <div class="eff-save" style="text-align:right;font-size:12px;font-weight:700;">
+        -${formatHourUnit(r.savePerUnit)}
+      </div>
+      <div style="text-align:right;">
+        <div class="eff-save" style="font-size:13px;font-weight:700;">${formatHours(r.totalSave)}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('timeTotalRow').innerHTML = `
+    <div style="font-size:12px;font-weight:700;color:var(--gray-900);">合计</div>
+    <div style="font-size:12px;font-weight:700;color:var(--gray-700);">${totalVol.toLocaleString()} 条</div>
+    <div style="font-size:12px;color:var(--gray-400);text-align:center;">—</div>
+    <div style="font-size:12px;color:var(--gray-400);text-align:center;">—</div>
+    <div style="font-size:12px;color:var(--gray-400);text-align:right;">—</div>
+    <div class="eff-save" style="font-size:14px;font-weight:800;text-align:right;">= ${formatHours(totalSave)}</div>
+  `;
+}
+
+renderTimeTable();
+
+document.getElementById('timePeriodTabs').addEventListener('click', e => {
+  const btn = e.target.closest('.period-tab');
+  if (!btn) return;
+  document.querySelectorAll('#timePeriodTabs .period-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeTimePeriod = btn.dataset.period;
+  renderTimeTable();
+});
+
+document.getElementById('timeBreakdown').addEventListener('change', e => {
+  const input = e.target.closest('.cost-input');
+  if (!input) return;
+  const val = parseFloat(input.value);
+  if (isNaN(val) || val < 0) return;
+  currentHours[input.dataset.type][input.dataset.field] = val;
+  renderTimeTable();
 });
 </script>
 </body>
